@@ -1546,3 +1546,132 @@ dialog.stock-dialog::backdrop {
   font-weight: 400;
 }
 
+
+/* Minimal header stats strip & collapsible calculator */
+.header-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding-block: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.header-pill-lbl {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.header-pill-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.header-divider {
+  color: var(--text-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-inline-start: 0.15rem;
+}
+
+.calc-details {
+  padding: 0;
+  overflow: hidden;
+}
+
+.calc-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(0.95rem, 1.6vw, 1.2rem) clamp(1rem, 1.8vw, 1.35rem);
+  cursor: pointer;
+  user-select: none;
+}
+
+.calc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.calc-summary:hover {
+  background: var(--surface-subtle);
+}
+
+.calc-summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.calc-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex: none;
+}
+
+.calc-toggle-pill .lbl-close {
+  display: none;
+}
+
+.calc-details[open] .calc-toggle-pill .lbl-open {
+  display: none;
+}
+
+.calc-details[open] .calc-toggle-pill .lbl-close {
+  display: inline;
+}
+
+.calc-chevron {
+  transition: transform 0.18s ease;
+}
+
+.calc-details[open] .calc-chevron {
+  transform: rotate(180deg);
+}
+
+.calc-body {
+  border-block-start: 1px solid var(--border);
+  padding: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+@media (max-width: 640px) {
+  .header-compact {
+    gap: 0.55rem;
+  }
+  .header-pill {
+    font-size: 0.74rem;
+    padding: 0.25rem 0.52rem;
+  }
+}

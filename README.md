@@ -1,31 +1,31 @@
 # BTST Next-Day Pick — 3:25 PM to 9:07 AM IST
 
-Free, fast, zero-rate-limit static web app for long-only Indian cash-equity **BTST (Buy Today, Sell Tomorrow)** trading — buy **`3:25–3:28 PM IST`**, exit in the next-morning **NSE Pre-Open Auction (`9:06–9:07:30 AM IST`, LIMIT sell order matching at official `Open` equilibrium price)**. No target, no stop-loss, no short selling.
+Free, fast static web app for long-only Indian cash-equity **BTST (Buy Today, Sell Tomorrow)** trading — buy **`3:25–3:28 PM IST`**, sell next morning in the **NSE Pre-Open Auction (`9:06–9:07:30 AM IST`, LIMIT sell order matching at official `Open` price)**. No target, no stop-loss, no short selling.
 
 Live app: **https://iamrj846.github.io/nse-bse-btst-studio/**
 
-> **Important NSE Pre-Open rule (effective Sept 7, 2026):** Between `9:05–9:10 AM IST` (random close `9:08–9:10 AM`), **only LIMIT orders are accepted** — market orders are rejected after `9:05 AM`. Matched orders execute at the official opening price (`offOpen`).
+> **NSE Pre-Open rule (Sept 7, 2026):** Between `9:05–9:10 AM IST`, only **LIMIT** orders are accepted (market orders are rejected after `9:05 AM`). Matched orders execute at the official opening price (`offOpen`).
 
 ## What's on the Website
-- **Menu Bar:** Single **`Compute Next Picks`** button (no logo, no theme switcher, no token prompt — reloads the latest published snapshot).
-1. **Best Pick for Next Trading Day** — **1 single stock** with the highest net-of-fees win chance from the qualifying 2-year pool (`≥20 trades` & `>80%` win rate; requires `≥5` stocks in the net pool so a lone outlier cannot force a weak daily pick), showing **Win Chance**, **2-Year Past Win Rate** (gross & net with exact trade counts), **Buy Time & Price (`3:25–3:28 PM IST`)**, and **Next-Day Sell Time (`9:06–9:07:30 AM IST`)**.
-2. **Check Any Past Date** — single best pick replay across **486 out-of-sample trading days (`2025-01-01 → 2026-12-29`)** with exact official NSE `Open` exit price, Groww charges, net return %, and net ₹ profit/loss.
-3. **Groww BTST Charges Calculator** — Groww-only exact 2026 end-to-end buy + sell delivery charges (brokerage, STT, stamp duty, exchange txn, SEBI, IPFT, Male/Female CDSL DP fee, and 18% GST — excluding profit or loss).
+- **Menu Bar:** Last refreshed time, **Last 60 Days** net **Avg Profit**, **Avg Loss**, **Total P/L**, and **`Compute Next Picks`**.
+1. **Best Pick for Next Trading Day** — single highest-ranked stock (`3:25–3:28 PM IST` buy → `9:06–9:07:30 AM IST` LIMIT sell), with calibrated win chance and 2-year past win rate.
+2. **Check Any Past Date** — single daily pick replay across **486 unseen days (`2025-01-01 → 2026-12-29`)** after Groww charges.
+3. **Groww BTST Charges Calculator** — collapsed by default; expand to estimate exact Groww end-to-end buy + sell charges (excl. P&L).
 
-## Model & 2-Year Validation
-- **Data:** 189 clean liquid NSE/BSE stocks × 721 trading days (`2024-01-15 → 2026-12-29`, latest session `2026-12-30`; split-mismatched tickers like `BOSCHLTD` filtered automatically). Exit prices use official NSE `1d` Open (`offOpen`).
-- **Model (`ENS4` Multi-Layer Pre-Open Super-Ensemble):**
-  - 25% `BASE-28` Market-Neutral Excess-Return Ridge + Logistic + L2 Logistic
-  - 30% `FULL-62` (candlestick anatomy, volume trend, Nifty/VIX regime, flush breadth, causal 60d flush-bounce mean) Linear Stack
-  - 25% Regularized `HistGradientBoostingClassifier` (`max_depth=4`, `min_samples_leaf=250`, `l2=40`)
-  - 20% Regularized `HistGradientBoostingRegressor` (Platt-calibrated)
-- **Expanding quarterly walk-forward (`2025-01-01 → 2026-12-29`, 486 unseen days, after Groww ₹1L `0.293%` round-trip cost):**
-  - `AUC (net > 0.293%)`: **`0.6174`** (Baseline: `55.6%` gross / `32.8%` net, `−0.213%`/trade)
-  - Qualifying stocks (`≥20` trades & `>80%` win rate): **`1` stock net** (`MRF`, `87.5%`, `n=24`) / **`26` stocks gross** (so the min-5 guard selects from the 26-stock `gross_80_20` pool)
-  - Daily `#1` Pick (`All 189 stocks`, strictly causal): **`76.7%` gross / `64.8%` net (`+0.188%`/trade)** (`2025 NW: 68.3%`, `2026 NW: 61.3%`)
-  - Daily `#1` Pick (`gross_80_20`, 26 stocks): **`84.2%` gross / `61.9%` net (`+0.234%`/trade)** *(note: 26-stock pool membership is measured over the full 2Y window)*
+## Model & 2-Year Out-of-Sample Results (`ENS5`)
+- **5 Equal-Weight (20% each) Orthogonal Families**, blended via daily cross-sectional z-scores (`atrPct ≤ 4.0%` tail-risk guard), using **split-adjusted official `1d` overnight drift** (`offOpen / offClose.shift(1)`) and **162 causal features** (including `residD15`, `amihudSigned15`, `div15XnClv`, `resid15Xvol`, Lou-Polk-Skouras overnight persistence, calendar/SIP/expiry):
+  - `20%` `LR-365` (recency-weighted L2 Logistic, `hl=365d`, `SUPER-162`)
+  - `20%` `LR-RankXS` (recency-weighted L2 Logistic, `hl=180d`, `RANK-135`, excess `>0.20%`)
+  - `20%` `XS-Ridge` (unweighted L2 Excess-Return Ridge, `RANK-135`)
+  - `20%` `MLP-3` (3-seed bagged `(32,16)` Neural Network, `SUPER-162`)
+  - `20%` `HGB-3` (3-seed bagged shallow `HistGradientBoostingClassifier`, `depth=3`, `hl=270d`)
+- **Strictly causal expanding quarterly walk-forward (`2025-01-01 → 2026-12-29`, 486 unseen days, net of Groww ₹1L `0.293%` fees):**
+  - `AUC (net > 0.293%)`: **`0.6339`** (up from `0.6163`)
+  - **2 Years:** **`79.4%` gross / `66.0%` net** (`321/486`), Avg Profit **`+0.71%`**, Avg Loss **`−0.72%`**, Total **`+107.5%`**, PF **`1.90`**, Max DD **`−9.2%`**
+  - **2025:** **`69.1%` net**, **`+67.8%`**, PF **`2.41`** | **2026:** **`62.9%` net**, **`+39.8%`**, PF **`1.56`**
+  - **Last 60 Days:** **`63.3%` net** (`38/60`), Avg Profit **`+0.74%`**, Avg Loss **`−0.55%`**, Total **`+15.9%`**, PF **`2.32`**
 
-## Automated Schedule
-GitHub Actions runs `scripts/fetch_2y_data.py` and `scripts/build_minimal_data.py` on weekdays at **`15:10 IST`**, **`15:17 IST`**, and **`15:35 IST`** (`40 9`, `47 9`, `5 10` UTC) ahead of the `3:25 PM IST` entry window.
+## Automated Refresh
+GitHub Actions runs `scripts/fetch_2y_data.py` (with live Yahoo `regularMarketPrice`/`volume` for today's `forwardDate`) and `scripts/build_minimal_data.py` Mon–Fri at **`15:10`, `15:17`, `15:23`, and `15:35 IST`**.
 
-*Educational research only — not SEBI-registered investment advice. Overnight equity trades carry unbounded gap risk.*
+*Educational research only — not SEBI-registered investment advice. Overnight equity positions carry unbounded gap risk.*

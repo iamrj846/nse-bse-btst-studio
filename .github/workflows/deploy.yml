@@ -5,9 +5,10 @@ on:
     branches: ['main']
   workflow_dispatch:
   schedule:
-    # Auto-refresh Mon-Fri ahead of 3:25 PM IST entry window (15:10 IST & 15:17 IST) + post-close (15:35 IST)
+    # Auto-refresh Mon-Fri ahead of 3:25 PM IST entry window (15:10, 15:17, 15:23 IST) + post-close (15:35 IST)
     - cron: '40 9 * * 1-5'
     - cron: '47 9 * * 1-5'
+    - cron: '53 9 * * 1-5'
     - cron: '5 10 * * 1-5'
 
 permissions:

@@ -47,6 +47,7 @@ def fetch_v8(sym: str, rng: str, interval: str) -> pd.DataFrame | None:
             res = j.get("chart", {}).get("result")
             if not res:
                 return None
+            meta = res[0].get("meta") or {}
             ts = res[0].get("timestamp")
             q = res[0].get("indicators", {}).get("quote", [{}])[0]
             if not ts or not q.get("close"):
@@ -67,7 +68,14 @@ def fetch_v8(sym: str, rng: str, interval: str) -> pd.DataFrame | None:
                 df = df[(df["hm"] >= "09:15") & (df["hm"] <= "15:29")].reset_index(drop=True)
             # Deduplicate same timestamp keeping last
             df = df.drop_duplicates(subset=["date", "hm"], keep="last").reset_index(drop=True)
-            return df if len(df) > 0 else None
+            if len(df) > 0:
+                df.attrs["meta"] = {
+                    "price": meta.get("regularMarketPrice"),
+                    "time": meta.get("regularMarketTime"),
+                    "volume": meta.get("regularMarketVolume"),
+                }
+                return df
+            return None
         except Exception:
             time.sleep(0.3 * (attempt + 1))
     return None
@@ -82,6 +90,11 @@ def build_stock_frame(
 ) -> dict[str, Any] | None:
     if df1h is None or len(df1h) < 1500:
         return None
+    live_meta = df1h.attrs.get("meta") or (df1d.attrs.get("meta") if df1d is not None else None) or {}
+    live_px = live_meta.get("price")
+    live_vol = live_meta.get("volume")
+    live_ts = live_meta.get("time")
+    live_dt = datetime.fromtimestamp(live_ts, IST).date().isoformat() if live_ts else None
 
     # Build official daily lookup (for split verification + longer warmup history)
     off_map: dict[str, dict[str, float]] = {}
@@ -131,7 +144,7 @@ def build_stock_frame(
         is_comp = (dt_s not in inc_dates) and (len(grp) >= 6)
         if not is_comp and dt_s not in inc_dates:
             continue
-        # Handle incomplete today bar separately only if >= 5 bars
+        # Handle incomplete today bar only if >= 5 bars (late afternoon)
         if dt_s in inc_dates and len(grp) < 5:
             continue
 
@@ -140,16 +153,20 @@ def build_stock_frame(
         lo = float(grp["Low"].min())
         cl = float(grp["Close"].iloc[-1])
         vol = float(grp["Volume"].sum())
+        # Inject exact live price & volume at refresh time for today's in-progress session!
+        if dt_s in inc_dates and live_dt == dt_s and live_px and float(live_px) > 0:
+            cl = float(live_px)
+            hi = max(hi, cl)
+            lo = min(lo, cl)
+            if live_vol and float(live_vol) > vol:
+                vol = float(live_vol)
         if cl <= 0 or op <= 0:
             continue
 
         # Check corporate-action ratio mismatch against official 1d close (e.g. BOSCHLTD 4x!)
         off = off_map.get(dt_s)
-        off_c = off["close"] if off else cl
+        off_c = cl if dt_s in inc_dates else (off["close"] if off else cl)
         off_o = off["open"] if off else op
-        # Note: if Yahoo 1h is split-unadjusted (constant ratio like 4.0x across whole series),
-        # rescale this day's 1h OHLC by off_c / cl ONLY if gap > 20% and stable, OR store ratio!
-        # Better: store raw off_ratio so we know cleanly per stock!
         off_ratio = (off_c / cl) if cl > 0 else 1.0
 
         # Hourly TP-weighted VWAP proxy
@@ -170,7 +187,7 @@ def build_stock_frame(
         c_1415 = float(h_c.get("14:15", grp["Close"].iloc[-2] if len(grp) >= 2 else cl))
         p_1315 = float(h_o.get("13:15", p_1415))
         p_1515 = float(h_o.get("15:15", c_1415))
-        c_1515 = float(h_c.get("15:15", cl))
+        c_1515 = cl if dt_s in inc_dates else float(h_c.get("15:15", cl))
         v_1415 = float(h_v.get("14:15", 0.0))
         v_1515 = float(h_v.get("15:15", 0.0))
         v_915 = float(h_v.get("09:15", 0.0))
@@ -348,12 +365,17 @@ def main() -> None:
 
     results.sort(key=lambda x: x["symbol"])
     dc: dict[str, int] = {}
+    dc_all: dict[str, int] = {}
     for st in results:
         comp_df = st["df"][st["df"]["isComplete"]]
         for d in comp_df["date"]:
             dc[d] = dc.get(d, 0) + 1
+        for d in st["df"]["date"]:
+            dc_all[d] = dc_all.get(d, 0) + 1
     common = sorted([d for d, cnt in dc.items() if cnt >= len(results) * 0.75])
+    common_all = sorted([d for d, cnt in dc_all.items() if cnt >= len(results) * 0.75])
     latest_complete = common[-1]
+    forward_date = common_all[-1] if common_all else latest_complete
     bt_dates = common[:-1]
 
     out = Path("scripts/btst_2y_cache.pkl")
@@ -361,6 +383,8 @@ def main() -> None:
         "generatedAtIst": now_ist.strftime("%Y-%m-%d %H:%M IST"),
         "universeCount": len(results),
         "latestCompleteDate": latest_complete,
+        "forwardDate": forward_date,
+        "isLiveSession": forward_date != latest_complete,
         "allDates": common,
         "backtestDates": bt_dates,
         "niftyMap": nifty_map,
