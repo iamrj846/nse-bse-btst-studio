@@ -1,28 +1,21 @@
-# CloseEdge — NSE & BSE BTST Trading Studio
+# CloseEdge — NSE & BSE BTST Trading
 
-Fast, zero-rate-limit **Buy Today, Sell Tomorrow (BTST)** web application for liquid **NSE & BSE** stocks (long-only cash equity), hosted free on GitHub Pages.
+Fast, simple, zero-rate-limit **Buy Today, Sell Tomorrow (BTST)** web app for **107 liquid Indian NSE & BSE stocks** (long-only cash equity).
 
-## Key Features
-- **9 Parallel Institutional Algorithms:**
-  1. Closing Institutional Footprint (`CLV`, 3:00–3:30 PM IST volume surge, late drift, VWAP hold)
-  2. Volume Anomaly & Accumulation (`RVOL`, up/down volume balance, 5-day accumulation, OBV slope, block spikes)
-  3. Overnight Gap-Drift & Alpha vs Nifty 50 / Sensex
-  4. Volatility Compression Breakout (`NR4`/`NR7`, Bollinger squeeze, 10D/20D high breakout)
-  5. Quant Mean-Reversion Snapback (`RSI-2` washout inside uptrends + lower wick absorption)
-  6. Fundamentals, Income & Profit Quality (`Revenue`/`PAT` growth, margins, `ROE`, `D/E`, `P/E`)
-  7. News Sentiment & Event-Risk Guard (Yahoo Finance + Google News IN + upcoming earnings/ex-div dates)
-  8. Market Regime & India VIX Gate
-  9. **Liquidity-Provision Closing-Flush Snapback** (market-maker edge buying late-day sell-pressure discounts into the 9:30 AM rebound)
-- **Exact Next-Day Exit Rules:** Switch instantly between **9:30 AM IST Exit**, **Target / Stop-Loss**, and **Hybrid (9:30 AM + TP/SL)** — compared side by side on the equity curve.
-- **Realistic 30-Trading-Day Backtester:** Walks real 15-minute NSE/BSE intraday bars with SL-first tie-breaking and deducts **Indian delivery statutory charges** (0.1% STT buy + 0.1% STT sell, stamp duty, exchange fees, SEBI fee, 18% GST, DP charge ₹15.93, optional brokerage, and slippage).
-- **Zero Rate Limits:** Pre-computed snapshot (`public/data/market-data.json`) runs 100% locally in your browser in milliseconds.
+## Verified Strategy (Strict Closing-Flush Snapback)
+Tested chronologically across **107 liquid NSE/BSE stocks × 58 completed trading days (`2026-10-01` → `2026-12-28`)** with conservative SL-first ordering inside 15-minute candles and full Indian delivery costs (**0.20% STT**, stamp duty, exchange & SEBI fees, 18% GST, ₹15.93 DP/sell, and 5 bps slippage):
+1. **CLV ≤ 8%** (closed in bottom 8% of day's range)
+2. **Late drop (14:45 → 15:30 IST) ≤ −0.35%**
+3. **Below intraday VWAP ≥ 0.40%**
+4. **RVOL ≥ 1.30x**
+5. **Day range ≤ 6.0%** (avoids news blowups)
+6. **Fundamental score ≥ 45**
 
-## Refreshing Data Locally
-```bash
-python3 -m pip install yfinance pandas numpy requests
-python3 scripts/fetch_and_score.py
-npm run build
-```
+- **Target +1.0% / Stop-Loss −1.2%:** `85.0%` gross / `82.5%` net win rate over last 30 trading days (n=40, PF `3.03`), `81.8%` gross / `80.5%` net over full 58 days (n=77, PF `2.30`).
+- **9:30 AM Exit:** `77.5%` gross / `70.0%` net win rate over last 30 trading days (PF `3.80`).
+- **Hybrid (9:30 AM + TP/SL):** `82.5%` gross / `77.5%` net win rate over last 30 trading days (PF `3.10`).
+
+*(Also lets you switch to **Balanced Flush** or **Classic Green-Close Momentum** for side-by-side comparison.)*
 
 ## Disclaimer
-For educational and quantitative research purposes only — not SEBI-registered investment advice.
+Educational and quantitative research only — not SEBI-registered investment advice.

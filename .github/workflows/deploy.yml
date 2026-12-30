@@ -32,7 +32,7 @@ jobs:
         continue-on-error: true
         run: |
           python3 -m pip install --quiet yfinance pandas numpy requests
-          python3 scripts/fetch_and_score.py
+          python3 scripts/fetch_universe_and_research.py || true
 
       - name: Setup Node
         uses: actions/setup-node@v4
