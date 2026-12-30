@@ -6,5 +6,6 @@ __pycache__/
 .env
 scripts/research_cache.json
 scripts/nifty200_cache.json
+scripts/btst_2y_cache.pkl
 
 

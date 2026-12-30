@@ -32,8 +32,8 @@ jobs:
         if: github.event_name != 'push'
         continue-on-error: true
         run: |
-          python3 -m pip install --quiet numpy pandas requests
-          python3 scripts/fetch_nifty200.py
+          python3 -m pip install --quiet numpy pandas requests scikit-learn
+          python3 scripts/fetch_2y_data.py
           python3 scripts/build_minimal_data.py
 
       - name: Setup Node
