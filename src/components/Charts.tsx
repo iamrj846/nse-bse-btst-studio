@@ -43,7 +43,7 @@ export function EquityComparisonChart({ time930, targetSl, hybrid, initialCapita
     const step = Math.max(1, Math.floor(dates.length / 6));
     const xTicks = dates
       .map((d, i) => ({ d, i }))
-      .filter((item, idx) => idx === 0 || idx === dates.length - 1 || item.i % step === 0);
+      .filter((item, idx) => idx === 0 || idx === dates.length - 1 || (item.i % step === 0 && dates.length - 1 - idx >= Math.ceil(step * 0.6)));
 
     return { W, H, m, pw, ph, xOf, yOf, makePath, yTicks, xTicks, minV, maxV };
   }, [dates, time930, targetSl, hybrid, initialCapital]);

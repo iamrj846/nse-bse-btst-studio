@@ -958,12 +958,12 @@ main {
 
 .compare-metrics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.55rem 0.4rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem 0.5rem;
 }
 
 .cm-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -971,8 +971,9 @@ main {
 
 .cm-val {
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Algorithm Studio Cards */
