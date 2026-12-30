@@ -5,9 +5,10 @@ on:
     branches: ['main']
   workflow_dispatch:
   schedule:
-    # Auto-refresh Mon-Fri right before close (15:18 IST) and post-close (16:05 IST)
-    - cron: '48 9 * * 1-5'
-    - cron: '35 10 * * 1-5'
+    # Auto-refresh Mon-Fri ahead of 3:25 PM IST entry window (15:10 IST & 15:17 IST) + post-close (15:35 IST)
+    - cron: '40 9 * * 1-5'
+    - cron: '47 9 * * 1-5'
+    - cron: '5 10 * * 1-5'
 
 permissions:
   contents: read
@@ -34,7 +35,7 @@ jobs:
         run: |
           python3 -m pip install --quiet numpy pandas requests scikit-learn
           python3 scripts/fetch_2y_data.py
-          python3 scripts/build_minimal_data.py
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 scripts/build_minimal_data.py
 
       - name: Setup Node
         uses: actions/setup-node@v4

@@ -146,6 +146,7 @@ def build_stock_frame(
         # Check corporate-action ratio mismatch against official 1d close (e.g. BOSCHLTD 4x!)
         off = off_map.get(dt_s)
         off_c = off["close"] if off else cl
+        off_o = off["open"] if off else op
         # Note: if Yahoo 1h is split-unadjusted (constant ratio like 4.0x across whole series),
         # rescale this day's 1h OHLC by off_c / cl ONLY if gap > 20% and stable, OR store ratio!
         # Better: store raw off_ratio so we know cleanly per stock!
@@ -219,6 +220,7 @@ def build_stock_frame(
             "high": hi,
             "low": lo,
             "close": cl,
+            "offOpen": off_o,
             "offClose": off_c,
             "offRatio": off_ratio,
             "volume": vol,
