@@ -5,7 +5,8 @@ on:
     branches: ['main']
   workflow_dispatch:
   schedule:
-    # Auto-refresh snapshot & redeploy Mon-Fri at 10:35 UTC (4:05 PM IST, right after market close)
+    # Auto-refresh Mon-Fri right before close (15:18 IST) and post-close (16:05 IST)
+    - cron: '48 9 * * 1-5'
     - cron: '35 10 * * 1-5'
 
 permissions:
@@ -27,12 +28,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Refresh NSE/BSE snapshot on scheduled or manual runs
+      - name: Fetch latest 192 NSE/BSE stocks & recompute picks
         if: github.event_name != 'push'
         continue-on-error: true
         run: |
-          python3 -m pip install --quiet yfinance pandas numpy requests
-          python3 scripts/fetch_universe_and_research.py || true
+          python3 -m pip install --quiet numpy pandas requests
+          python3 scripts/fetch_nifty200.py
+          python3 scripts/build_minimal_data.py
 
       - name: Setup Node
         uses: actions/setup-node@v4

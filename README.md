@@ -1,21 +1,16 @@
-# CloseEdge — NSE & BSE BTST Trading
+# CloseEdge BTST
 
-Fast, simple, zero-rate-limit **Buy Today, Sell Tomorrow (BTST)** web app for **107 liquid Indian NSE & BSE stocks** (long-only cash equity).
+Ultra-minimal, zero-rate-limit **NSE & BSE BTST** web app covering **192 liquid Indian stocks**.
 
-## Verified Strategy (Strict Closing-Flush Snapback)
-Tested chronologically across **107 liquid NSE/BSE stocks × 58 completed trading days (`2026-10-01` → `2026-12-28`)** with conservative SL-first ordering inside 15-minute candles and full Indian delivery costs (**0.20% STT**, stamp duty, exchange & SEBI fees, 18% GST, ₹15.93 DP/sell, and 5 bps slippage):
-1. **CLV ≤ 8%** (closed in bottom 8% of day's range)
-2. **Late drop (14:45 → 15:30 IST) ≤ −0.35%**
-3. **Below intraday VWAP ≥ 0.40%**
-4. **RVOL ≥ 1.30x**
-5. **Day range ≤ 6.0%** (avoids news blowups)
-6. **Fundamental score ≥ 45**
+## Only 2 Sections
+1. **Eligible Stocks (≥80% Net Win Rate)** — Table of stocks that achieved ≥80% net win rate over the last 30 or 58 trading days after Indian delivery costs (**0.20% STT**, stamp duty, exchange & SEBI fees, 18% GST, ₹15.93 DP/sell, 5 bps slippage), showing **Win Rate**, **Wins / Trades**, **Avg Profit (Win Days)**, **Avg Loss (Loss Days)**, and **Net Avg / Trade**.
+2. **Best Picks for Next Trading Day** — Ranked strictly from Section 1's eligible stocks by out-of-sample calibrated win probability, with **Entry Price**, **Target Exit**, **Stop-Loss**, and key signals.
 
-- **Target +1.0% / Stop-Loss −1.2%:** `85.0%` gross / `82.5%` net win rate over last 30 trading days (n=40, PF `3.03`), `81.8%` gross / `80.5%` net over full 58 days (n=77, PF `2.30`).
-- **9:30 AM Exit:** `77.5%` gross / `70.0%` net win rate over last 30 trading days (PF `3.80`).
-- **Hybrid (9:30 AM + TP/SL):** `82.5%` gross / `77.5%` net win rate over last 30 trading days (PF `3.10`).
+Includes a **Compute Next Picks** button (plus automated Mon–Fri `15:18 IST` & `16:05 IST` GitHub Actions refreshes).
 
-*(Also lets you switch to **Balanced Flush** or **Classic Green-Close Momentum** for side-by-side comparison.)*
+## Recursive Optimization Summary (Strict IS 28d → OOS 30d, 11,136 Stock-Days)
+- Model: Regularized L2 Logistic Regression over 29 indicators & interactions (ATR-normalized late flush, VWAP distance, CLV, Nifty closing divergence, RVOL, consecutive red 15m bars, RSI-2, Bollinger %B, India VIX, etc.).
+- `TP +0.7% / SL −2.0%` @ `P ≥ 0.74`: **81.8% gross / 80.7% net win** (`n=545`, PF `1.58`).
+- `TP +0.7% / SL −2.0%` @ `P ≥ 0.80`: **87.9% gross / 87.9% net win** (`n=140`, PF `2.66`, `+0.406%` net/trade).
 
-## Disclaimer
-Educational and quantitative research only — not SEBI-registered investment advice.
+Educational research only — not SEBI-registered investment advice.
